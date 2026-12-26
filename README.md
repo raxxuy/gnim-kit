@@ -16,10 +16,11 @@ The package ships TypeScript/TSX source for bundling with Gnim. It requires comp
 
 Every component forwards the props of the widget it wraps and accepts the lifecycle props:
 
-- `onInit(widget)`: runs once the widget is constructed, before its children and reactive props are applied
 - `onMount(widget)`: runs after mounting
 - `onCleanup(widget)`: runs on scope disposal
-- `ref`: a function or an array of functions, called right after `onInit`
+- `ref`: a function or an array of functions, called with the widget once it is constructed, before its children and reactive props are applied
+
+Each component's types live in a namespace of the same name, such as `LayerWindow.Props`, `LayerWindow.Anchor` or `Svg.Source`.
 
 ### LayerWindow
 
@@ -48,21 +49,14 @@ All of them accept static values or accessors.
 
 ### Svg
 
-Renders an SVG through `Gtk.Svg`, wrapping `Gtk.Image`. The SVG comes from one of three props, each a static value or an accessor:
+Renders an SVG through `Gtk.Svg`, wrapping `Gtk.Image`. The SVG comes from `source`, a static value or an accessor:
 
 ```tsx
-// Inline markup as children. Several children are joined into one document.
-<Svg>{`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">...</svg>`}</Svg>
-
-// A file path
-<Svg src="/path/to/icon.svg" />
-
-// An object; `undefined` shows an empty image
 <Svg source={{ markup: "<svg>...</svg>" }} />
 <Svg source={{ file: "/path/to/icon.svg" }} />
 ```
 
-Children take precedence over `src`, and `src` over `source`. Children are used whenever they are present, even when an accessor returns `""`. For an image that can be empty, use `source` with `undefined` instead. A path or markup that fails to load logs a warning.
+`undefined` shows an empty image. A path or markup that fails to load logs a warning.
 
 | Prop     | Values                                               |
 | -------- | ---------------------------------------------------- |
@@ -82,11 +76,14 @@ import Gtk from "gi://Gtk?version=4.0";
 import { isEqual } from "es-toolkit";
 import { bindWidget, type ComponentProps, type Properties } from "gnim-kit";
 
-interface CalendarProperties {
-  marked: readonly number[];
+export namespace Calendar {
+  export interface Properties {
+    marked: readonly number[];
+  }
+  export type Props = ComponentProps<Gtk.Calendar, Properties>;
 }
 
-const properties: Properties<CalendarProperties, Gtk.Calendar> = {
+const properties: Properties<Calendar.Properties, Gtk.Calendar> = {
   marked: {
     apply: (days, calendar) => {
       calendar.clear_marks();
@@ -96,9 +93,7 @@ const properties: Properties<CalendarProperties, Gtk.Calendar> = {
   },
 };
 
-export type CalendarProps = ComponentProps<Gtk.Calendar, CalendarProperties>;
-
-export const Calendar = (props: CalendarProps) => {
+export const Calendar = (props: Calendar.Props) => {
   const { ref, rest } = bindWidget(props, { properties });
   return <Gtk.Calendar {...rest} ref={ref} />;
 };

@@ -7,42 +7,35 @@ import {
   lifecycleKeys,
 } from "./lifecycle";
 
-/** Props of the widget class `W`, without `construct` and `Omitted`. */
 export type WidgetProps<W, Omitted extends PropertyKey = never> = Omit<
   Extract<CCProps<W>, { construct?: never }>,
   "construct" | Omitted
 > &
   JSX.IntrinsicClassAttributes<W>;
 
-/**
- * Props of a component wrapping widget `W` that binds properties `P`:
- * the widget's own props (minus `P` and `Owned`), lifecycle props, and `P`
- * as static values or accessors.
- */
+/** Props of a component wrapping widget `W` that binds `P` and consumes `Owned`. */
 export type ComponentProps<
   W,
   P,
   Owned extends PropertyKey = never,
 > = WidgetProps<W, keyof P | Owned> & LifecycleProps<W> & Reactive<P>;
 
-export type BindWidgetOptions<W, P, Target, Props> = {
+export type BindWidgetOptions<
+  W,
+  P,
+  Target,
+  Owned extends PropertyKey = never,
+> = {
   properties: Properties<P, Target>;
-  /** Values to bind, when they differ from `props` (e.g. normalised). Defaults to `props`. */
+  /** Values to bind instead of `props`. */
   values?: Reactive<P>;
-  /**
-   * Maps the widget to the object the properties are bound to, once per
-   * instance. Defaults to the widget itself; `undefined` skips binding.
-   */
+  /** Object to bind to. Defaults to the widget; `undefined` skips binding. */
   target?: (widget: W) => Target | undefined;
-  /** Additional props handled by the component and not forwarded to the widget. */
-  owned?: readonly (keyof Props)[];
+  /** Extra props not forwarded to the widget. */
+  owned?: readonly Owned[];
 };
 
-/**
- * Sets up a component that wraps a single widget: binds `properties` and
- * the lifecycle props. Returns the widget's `ref` and the `rest` of the
- * props, which are forwarded to the widget.
- */
+/** Binds `properties` and lifecycle props. Returns the `ref` and `rest` props for the widget. */
 export const bindWidget = <
   W,
   P,
@@ -51,9 +44,7 @@ export const bindWidget = <
   Owned extends keyof Props = never,
 >(
   props: Props & LifecycleProps<W>,
-  options: BindWidgetOptions<W, P, Target, Props> & {
-    owned?: readonly Owned[];
-  },
+  options: BindWidgetOptions<W, P, Target, Owned>,
 ) => {
   const { properties, values = props, target, owned = [] } = options;
   const attach = bindProperties(values, properties);
