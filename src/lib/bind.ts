@@ -1,8 +1,8 @@
 import {
   computed,
-  effect,
   isAccessor,
   type MaybeAccessor,
+  renderEffect,
   untrack,
 } from "gnim";
 
@@ -36,7 +36,7 @@ export const keysOf = <T extends object>(object: T) =>
  * Returns an `attach(target)` function, typically called from a widget `ref`.
  *
  * Attaching applies every property right away, in declaration order, the same
- * way Gnim applies accessor props to widgets: through an immediate effect that
+ * way Gnim applies accessor props to widgets: through a render effect that
  * re-applies only when `equals` reports a change.
  */
 export const bindProperties =
@@ -49,13 +49,10 @@ export const bindProperties =
       // A static value has no dependencies, so the effect runs exactly once.
       const { apply, equals } = properties[key];
       const value = computed(() => read(source), { equals });
-      effect(
-        () => {
-          const next = value();
-          untrack(() => apply(next, target));
-        },
-        { immediate: true },
-      );
+      renderEffect(() => {
+        const next = value();
+        untrack(() => apply(next, target));
+      });
     };
 
     for (const key of keysOf(properties)) bind(key);

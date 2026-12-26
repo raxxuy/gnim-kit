@@ -22,13 +22,13 @@
     "es-toolkit": "^1.53.2"
   },
   "peerDependencies": {
-    "@gnim-js/gtk4": "^2.0.0-beta.29",
-    "gnim": "^2.0.0-beta.29"
+    "@gnim-js/gtk4": "^2.1.2",
+    "gnim": "^2.2.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
-    "@gnim-js/gtk4": "^2.0.0-beta.29",
-    "gnim": "^2.0.0-beta.29",
+    "@gnim-js/gtk4": "^2.1.2",
+    "gnim": "^2.2.2",
     "typescript": "^5.9.3"
   }
 }
